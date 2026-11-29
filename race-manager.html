@@ -17,7 +17,7 @@
 <div class="row" style="margin-top:16px"><button class="btn" id="start">START RACE ▶</button><span class="hint">Choose from the season’s recorded entrants. Historical data: Jolpica F1 API.</span></div></section>
 <section id="race" class="hidden">
 <div class="grid"><div>
-<section class="panel"><div class="sectionhead"><h2>02 / Circuit camera</h2><span id="raceFlag" class="flag">GREEN FLAG</span></div><div class="trackbox"><svg viewBox="0 0 640 360" role="img" aria-label="Animated schematic race circuit with moving cars"><path id="trackPath" class="trackline" d="M105 180 C65 120 110 55 210 68 L420 48 C535 42 585 115 535 165 C505 195 555 250 485 290 C410 330 320 280 250 300 C165 325 85 275 105 180Z"/><path class="trackinner" d="M105 180 C65 120 110 55 210 68 L420 48 C535 42 585 115 535 165 C505 195 555 250 485 290 C410 330 320 280 250 300 C165 325 85 275 105 180Z"/><path d="M99 160l14 0" stroke="#fff" stroke-width="5"/><g id="cars"></g><text x="24" y="338" fill="#9aabc0" font-size="12">SCHEMATIC CIRCUIT · NOT TO SCALE</text></svg></div><div class="stats" style="margin-top:12px"><div class="stat"><small>Lap</small><strong id="lap">0/15</strong></div><div class="stat"><small>Race clock</small><strong id="clock">00:00</strong></div><div class="stat"><small>Tyre life</small><strong id="wear">100%</strong></div><div class="stat"><small>Your position</small><strong id="position">P8</strong></div><div class="stat"><small>Track wetness</small><strong id="wetness">0%</strong></div></div><div class="bar"><i id="progress"></i></div></section>
+<section class="panel"><div class="sectionhead"><h2>02 / Circuit camera</h2><span id="raceFlag" class="flag">GREEN FLAG</span></div><div class="trackbox"><svg viewBox="0 0 640 360" role="img" aria-label="Animated track-specific circuit layout with moving race cars"><path id="trackPath" class="trackline" d="M105 180 C65 120 110 55 210 68 L420 48 C535 42 585 115 535 165 C505 195 555 250 485 290 C410 330 320 280 250 300 C165 325 85 275 105 180Z"/><path class="trackinner" d="M105 180 C65 120 110 55 210 68 L420 48 C535 42 585 115 535 165 C505 195 555 250 485 290 C410 330 320 280 250 300 C165 325 85 275 105 180Z"/><path d="M99 160l14 0" stroke="#fff" stroke-width="5"/><g id="cars"></g><text x="24" y="338" fill="#9aabc0" font-size="12">SCHEMATIC CIRCUIT · NOT TO SCALE</text></svg></div><div class="stats" style="margin-top:12px"><div class="stat"><small>Lap</small><strong id="lap">0/15</strong></div><div class="stat"><small>Race clock</small><strong id="clock">00:00</strong></div><div class="stat"><small>Tyre life</small><strong id="wear">100%</strong></div><div class="stat"><small>Your position</small><strong id="position">P8</strong></div><div class="stat"><small>Track wetness</small><strong id="wetness">0%</strong></div></div><div class="bar"><i id="progress"></i></div></section>
 <section class="panel"><div class="sectionhead"><h2>03 / Race engineer radio</h2><span class="muted" id="weatherLabel">DRY TRACK</span></div><div id="log" class="log" aria-live="polite">Waiting for lights out. Your race engineer is standing by.</div><div style="margin-top:12px"><div class="tag">Driver radio</div><div id="driverRadio" class="log" style="margin-top:7px">No messages yet. Your driver is ready.</div><div id="driverReplies" class="radio-actions"></div></div><h3 style="font-size:.9rem;margin:16px 0 8px">Choose your next instruction</h3><div class="decision" id="calls"><button class="pick selected" data-call="balanced"><b>⚖️ BALANCED</b><small>Steady pace and tyre use</small></button><button class="pick" data-call="push"><b>🔥 PUSH</b><small>Fastest response, higher tyre wear</small></button><button class="pick" data-call="save"><b>🛞 TYRE SAVE</b><small>Slower pace, protect the tyres</small></button></div><h3 style="font-size:.9rem;margin:16px 0 8px">Select your next tyre</h3><div class="decision" id="raceTyres"></div><div class="row" style="margin-top:12px"><span class="hint">Laps advance automatically when the race leader crosses the start/finish line.</span><button class="btn secondary" id="pit">BOX, BOX! PIT STOP</button><button class="btn secondary" id="pause">PAUSE</button></div></section>
 </div>
 <aside><section class="panel"><div class="sectionhead"><h2>04 / Timing tower</h2><span class="muted">SIMULATED</span></div><table class="tower"><thead><tr><th>POS</th><th>DRIVER</th><th>GAP</th></tr></thead><tbody id="tower"></tbody></table></section><section class="panel"><div class="sectionhead"><h2>05 / Race control</h2><span id="controlFlag" class="flag">GREEN</span></div><p class="muted" id="controlText">Track clear. No incidents reported.</p><div class="stats"><div class="stat"><small>Stops</small><strong id="stops">0</strong></div><div class="stat"><small>Strategy</small><strong id="strategy">1-stop</strong></div></div></section></aside></div></section>
@@ -87,7 +87,29 @@ seasonSelect.value='2026';
 seasonSelect.addEventListener('change',()=>{loadSeasonDrivers(seasonSelect.value);refreshTyres();});
 loadSeasonDrivers('2026');
 const path=$('trackPath');
-trackLength=path.getTotalLength();
+const innerPath=document.querySelector('.trackinner');
+const circuitPaths={
+ 'Albert Park':'M100 180 C70 135 92 78 160 72 L250 58 Q282 52 300 80 L330 110 L420 95 Q490 88 525 130 L550 175 Q562 208 520 222 L475 240 Q455 270 410 280 L330 290 Q280 300 255 270 L210 245 Q170 230 145 250 Q105 265 82 225 Q68 200 100 180Z',
+ 'Shanghai':'M100 180 C82 130 125 80 205 70 Q300 55 390 75 Q510 100 540 160 Q560 200 505 215 Q465 230 425 205 Q390 185 350 205 Q310 230 330 270 Q350 305 290 300 L205 290 Q140 280 115 235 Q100 210 100 180Z',
+ 'Suzuka':'M100 180 C70 140 105 90 165 85 L235 95 Q280 100 270 140 Q260 175 315 165 L390 145 Q455 125 490 155 Q520 180 480 205 Q450 225 410 205 L365 190 Q330 185 340 225 Q355 270 415 280 Q470 290 485 255 Q500 225 545 230 Q580 245 550 285 Q520 325 450 310 L340 285 Q275 270 240 230 Q205 195 175 220 Q140 245 115 215 Q95 200 100 180Z',
+ 'Imola':'M100 180 Q75 130 120 95 L210 65 Q255 55 275 95 L310 135 Q330 155 370 130 L445 80 Q495 55 530 95 Q555 125 515 155 L470 185 Q445 205 475 225 Q510 250 480 280 Q445 310 400 280 L330 235 Q295 215 270 245 L220 290 Q175 315 140 275 Q110 240 100 180Z',
+ 'Monaco':'M100 180 Q75 155 105 130 L155 115 Q190 110 185 145 L175 175 Q165 195 205 195 L245 195 Q270 190 260 165 L245 130 Q240 105 275 100 L335 95 Q365 100 350 125 L330 150 Q320 170 355 180 L410 190 Q440 195 430 220 L420 250 Q410 270 450 265 L505 260 Q535 255 525 285 Q515 310 470 300 L380 290 Q350 285 340 260 L320 230 Q305 210 275 220 L220 235 Q180 245 155 220 Q130 200 100 180Z',
+ 'Silverstone':'M100 180 L130 95 Q145 70 185 75 L250 85 L275 55 L340 62 L365 105 L440 90 L500 115 L535 160 L510 205 L545 245 L500 285 L425 270 L390 300 L315 280 L270 305 L220 265 L155 275 L115 230 Z',
+ 'Spa-Francorchamps':'M100 180 Q70 130 120 95 L175 60 Q205 45 225 80 L250 130 Q270 160 300 130 L345 70 Q370 35 405 60 L450 105 Q475 130 510 115 Q550 100 555 145 Q560 180 520 190 L465 205 Q435 215 450 245 L475 285 Q490 320 450 320 Q415 320 390 290 L345 245 Q315 220 285 245 L235 290 Q190 320 155 280 L115 230 Q95 205 100 180Z',
+ 'Monza':'M100 180 L120 80 Q125 55 160 55 L465 55 Q520 55 525 100 L530 135 L485 150 L465 135 L450 170 L500 190 L530 215 L520 265 Q515 300 475 300 L165 300 Q120 300 115 260 L110 220 L155 205 L175 225 L190 190 L145 170 L100 180Z',
+ 'Hockenheimring':'M100 180 Q85 120 140 90 L215 65 L255 95 L300 60 L350 95 L395 55 L455 90 L520 75 L545 130 L505 165 L545 205 L520 260 L465 295 L420 260 L365 300 L310 265 L260 305 L210 265 L150 285 L110 240Z',
+ 'Nürburgring':'M100 180 Q65 140 100 110 L145 95 Q180 85 175 120 L160 150 Q150 180 190 180 L230 180 Q260 175 250 145 L240 110 Q235 80 270 75 L315 85 Q340 100 320 125 L300 150 Q285 180 325 190 L370 200 Q405 205 390 235 L370 270 Q355 295 395 295 L450 290 Q485 285 485 255 L485 220 Q490 190 520 195 L550 215 Q570 240 545 270 L510 300 Q475 325 430 320 L340 310 Q295 300 280 270 L255 230 Q235 205 205 225 L165 250 Q125 265 105 225Z',
+ 'Sepang':'M100 180 Q75 130 125 100 L195 65 Q230 50 255 85 L280 120 L350 95 Q420 70 470 100 L535 140 Q565 165 535 195 L500 220 Q480 240 520 265 Q545 285 510 305 L450 320 Q405 325 385 290 L365 255 Q350 230 315 250 L250 290 Q205 315 165 280 L115 235 Q95 210 100 180Z',
+ 'Istanbul Park':'M100 180 Q75 135 110 100 L170 70 Q205 55 225 90 L250 130 Q270 160 300 130 L350 80 Q385 50 415 85 L455 130 Q480 155 515 130 Q550 110 560 150 Q565 185 525 200 L475 215 Q445 230 465 260 L490 290 Q505 315 470 320 L410 315 Q370 305 350 270 L325 235 Q305 210 275 230 L220 270 Q175 300 140 260 L110 220Z',
+ 'Marina Bay':'M100 180 L125 95 L185 75 L210 110 L260 90 L300 125 L365 105 L390 65 L455 80 L485 125 L535 115 L550 165 L510 190 L535 235 L500 280 L440 265 L400 300 L340 275 L300 310 L245 280 L195 300 L155 255 L115 245Z',
+ 'COTA':'M100 180 Q70 135 105 95 L150 65 L180 105 L225 65 L275 85 L310 125 L365 110 L400 65 L445 90 L480 135 L535 125 L550 175 L515 210 L545 255 L500 290 L445 275 L405 310 L345 285 L295 310 L250 270 L200 290 L150 245 L115 225Z',
+ 'Indianapolis':'M100 180 Q80 110 150 75 L480 75 Q550 75 550 135 L550 225 Q550 285 480 285 L170 285 Q100 285 100 225Z',
+ 'Interlagos':'M100 180 Q75 135 115 105 L180 75 Q225 60 245 105 L265 145 Q280 175 315 160 L370 130 Q405 110 425 145 L455 190 Q475 220 510 195 Q550 170 555 210 Q555 250 510 265 L450 285 Q405 300 380 270 L350 235 Q330 210 300 230 L245 270 Q200 295 160 260 L115 220Z',
+ 'Lusail':'M100 180 Q85 115 150 80 L240 65 L270 95 L340 65 L420 80 L500 70 L545 120 L520 165 L550 205 L515 255 L455 285 L400 265 L345 300 L285 270 L225 300 L165 265 L115 225Z',
+ 'Yas Marina':'M100 180 L125 105 Q140 75 180 80 L250 95 L300 70 L370 85 L420 125 L480 115 Q530 110 545 155 L535 195 L495 210 L510 250 L475 285 L420 270 L375 300 L315 280 L270 305 L220 270 L165 285 L120 240Z'
+};
+function applyCircuit(){const label=$('track').value.split(' · ')[0];const d=circuitPaths[label]||circuitPaths['Albert Park'];path.setAttribute('d',d);innerPath.setAttribute('d',d);trackLength=path.getTotalLength();const caption=document.querySelector('.trackbox svg text');caption.textContent=label.toUpperCase()+' · TRACK LAYOUT (STYLIZED)';$('trackInfo')?.replaceChildren(document.createTextNode(label+' · layout preview'));}
+$('track').addEventListener('change',applyCircuit);applyCircuit();
 const teamColors={McLaren:'#ff8700',Ferrari:'#e60000',Mercedes:'#00a19c','Red Bull':'#1738a8',Williams:'#005aff','Aston Martin':'#006f62',Haas:'#b6babd',Alpine:'#ff4f8b','Racing Bulls':'#6699ff','Kick Sauber':'#00d65c'};
 const teamNames=Object.keys(teamColors);
 const driverCodes={'Lando Norris':'NOR','Oscar Piastri':'PIA','Charles Leclerc':'LEC','Lewis Hamilton':'HAM','George Russell':'RUS','Max Verstappen':'VER','Alex Albon':'ALB'};
@@ -154,15 +176,17 @@ function render(){
  tower();paintCars();
 }
 function start(){
+ applyCircuit();
  const chosen=$('driver').value,team=$('team').value,selected=roster.find(x=>x.name===chosen)||roster[0];
  const remaining=roster.filter(x=>x.name!==chosen).sort(()=>Math.random()-.5).slice(0,21);
- const grid=[{...selected,color:teamColors[team]||selected.color,me:true},...remaining.map((x,i)=>({...x,color:x.color||liveryPalette[i%liveryPalette.length]}))];
+ const grid=[{...selected,color:teamColors[team]||selected.color,me:true},...remaining.map((x,i)=>({...x,color:x.color||liveryPalette[i%liveryPalette.length]}))].sort(()=>Math.random()-.5);
+ const playerEntry=grid.find(x=>x.name===chosen);playerEntry.me=true;playerEntry.team=team;playerEntry.color=teamColors[team]||playerEntry.color;
  const weather=$('weather').value;
  const wetness=weather==='wet'?78:weather==='change'?18:0;
  const year=Number(seasonSelect.value);const failureRate=year<1980?.014:year<2000?.009:year<2010?.006:year<2020?.0035:.0025;
  s={lap:0,laps:+$('laps').value,time:0,wear:0,stops:0,weather,wetness,rainActive:weather!=='dry',rainStopsAt:weather==='change'?Math.max(2,Math.ceil(+$('laps').value*.55)):Infinity,grid,me:0,sc:false,leaderLap:0,tyre,failureRate,dnfCount:0,season:year};
  const historicalTeams=seasonTeams.length?seasonTeams:teamNames;
- grid.forEach((d,i)=>{d.distance=-i*25;d.retired=false;d.reliability=.82+Math.random()*.34;if(!d.me){d.team=historicalTeams[(i-1)%historicalTeams.length];d.color=teamColors[d.team]||liveryPalette[i%liveryPalette.length]}else d.team=team;makeCar(d)});
+ grid.forEach((d,i)=>{d.distance=-i*25;d.retired=false;d.reliability=.82+Math.random()*.34;if(!d.me){d.team=historicalTeams[(i-1)%historicalTeams.length];d.color=teamColors[d.team]||liveryPalette[i%liveryPalette.length]}else d.team=team;d.basePace=97+Math.random()*8+(d.me?0:Math.random()*2);d.paceSwing=.96+Math.random()*.08;makeCar(d)});
  tyre=document.querySelector('[data-tyre].selected')?.dataset.tyre||'soft';
  pitTimer=0;paused=false;lastFrame=0;
  $('setup').classList.add('hidden');$('finish').classList.add('hidden');$('race').classList.remove('hidden');
@@ -180,12 +204,11 @@ function tick(timestamp){
  if(!s||paused)return;
  if(!lastFrame)lastFrame=timestamp;
  const dt=Math.min(.05,(timestamp-lastFrame)/1000);lastFrame=timestamp;
- const oldLeaderLap=s.lap;
  const paceFactor=call==='push'?1.13:call==='save'?.86:1;
  const wearFactor=Math.max(.78,1-s.wear/260);
  s.grid.forEach((d,i)=>{
    if(d.retired)return;
-   let speed=(i===s.me?tyreData[s.tyre].speed:119+(i%4)*2.1)*paceFactor*wearFactor;
+   let speed=(d.me?tyreData[s.tyre].speed:(d.basePace||119))*paceFactor*wearFactor*d.paceSwing;
    if(d.me)speed*=tyrePaceFactor();
    if(s.sc)speed*=.72;
    if(d.me&&pitTimer>0)speed=0;
