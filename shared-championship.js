@@ -1,0 +1,11 @@
+(()=>{'use strict';
+const KEY='curb-override-shared-championship-v1';
+const GAMES={race:'Race Command',career:'Driver Career',engineering:'Engineering Lab',circuit:'Circuit Master',trial:'Time Trial League',team:'Team Principal',fan:'Fan Championship',pit:'Pit Stop Gunner',control:'Race Control'};
+function read(){try{return JSON.parse(localStorage.getItem(KEY))||{name:'Curb Racer',points:0,events:[],achievements:[]}}catch(_){return{name:'Curb Racer',points:0,events:[],achievements:[]}}}
+function write(s){localStorage.setItem(KEY,JSON.stringify(s));window.dispatchEvent(new CustomEvent('curb:championship-updated',{detail:s}));}
+function award(game,points,label,unique){const s=read(),id=unique||game+':'+label+':'+new Date().toISOString().slice(0,10);if(s.events.some(x=>x.id===id))return s;if(!Number.isFinite(points)||points<=0)return s;const value=Math.max(1,Math.min(100,Math.round(points)));s.points+=value;s.events.push({id,game,points:value,label:String(label||'Completed challenge').slice(0,100),date:new Date().toISOString()});if(s.events.length>500)s.events=s.events.slice(-500);const milestones=[100,250,500,1000,2500];for(const m of milestones)if(s.points>=m&&!s.achievements.includes(''+m))s.achievements.push(''+m);write(s);return s}
+function setName(name){const s=read();s.name=String(name||'Curb Racer').trim().slice(0,24)||'Curb Racer';write(s);return s}
+function reset(){write({name:read().name,points:0,events:[],achievements:[]})}
+function inject(){if(document.getElementById('curb-shared-chip'))return;const bar=document.createElement('a');bar.id='curb-shared-chip';bar.href='championship-hub.html';bar.textContent='🏆 '+read().points+' CHAMPIONSHIP PTS · OPEN PROFILE';bar.style.cssText='display:block;position:sticky;top:0;z-index:9999;text-align:center;padding:10px 12px;background:#ef3340;color:#fff;font:900 12px/1.3 system-ui;letter-spacing:.06em;text-decoration:none;box-shadow:0 3px 14px #0008';document.body.prepend(bar);window.addEventListener('curb:championship-updated',e=>bar.textContent='🏆 '+e.detail.points+' CHAMPIONSHIP PTS · OPEN PROFILE')}
+window.CurbChampionship={read,award,setName,reset};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',inject);else inject();
+})();
