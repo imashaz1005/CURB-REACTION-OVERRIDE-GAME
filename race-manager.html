@@ -18,7 +18,7 @@
 <section id="race" class="hidden">
 <div class="grid"><div>
 <section class="panel"><div class="sectionhead"><h2>02 / Circuit camera</h2><span id="raceFlag" class="flag">GREEN FLAG</span></div><div class="trackbox"><svg viewBox="0 0 640 360" role="img" aria-label="Animated track-specific circuit layout with moving race cars"><path id="trackPath" class="trackline" d="M105 180 C65 120 110 55 210 68 L420 48 C535 42 585 115 535 165 C505 195 555 250 485 290 C410 330 320 280 250 300 C165 325 85 275 105 180Z"/><path class="trackinner" d="M105 180 C65 120 110 55 210 68 L420 48 C535 42 585 115 535 165 C505 195 555 250 485 290 C410 330 320 280 250 300 C165 325 85 275 105 180Z"/><path d="M99 160l14 0" stroke="#fff" stroke-width="5"/><g id="cars"></g><text x="24" y="338" fill="#9aabc0" font-size="12">SCHEMATIC CIRCUIT · NOT TO SCALE</text></svg></div><div class="stats" style="margin-top:12px"><div class="stat"><small>Lap</small><strong id="lap">0/15</strong></div><div class="stat"><small>Race clock</small><strong id="clock">00:00</strong></div><div class="stat"><small>Tyre life</small><strong id="wear">100%</strong></div><div class="stat"><small>Your position</small><strong id="position">P8</strong></div><div class="stat"><small>Track wetness</small><strong id="wetness">0%</strong></div><div class="stat"><small>DRS</small><strong id="drsStatus">OFF</strong></div><div class="stat"><small>Safety Car</small><strong id="scStatus">NO</strong></div></div><div class="bar"><i id="progress"></i></div></section>
-<section class="panel"><div class="sectionhead"><h2>03 / Race engineer radio</h2><span class="muted" id="weatherLabel">DRY TRACK</span></div><div id="log" class="log" aria-live="polite">Waiting for lights out. Your race engineer is standing by.</div><div style="margin-top:12px"><div class="tag">Driver radio</div><div id="driverRadio" class="log" style="margin-top:7px">No messages yet. Your driver is ready.</div><div id="driverReplies" class="radio-actions"></div></div><h3 style="font-size:.9rem;margin:16px 0 8px">Choose your next instruction</h3><div class="decision" id="calls"><button class="pick selected" data-call="balanced"><b>⚖️ BALANCED</b><small>Steady pace and tyre use</small></button><button class="pick" data-call="push"><b>🔥 PUSH</b><small>Fastest response, higher tyre wear</small></button><button class="pick" data-call="save"><b>🛞 TYRE SAVE</b><small>Slower pace, protect the tyres</small></button></div><h3 style="font-size:.9rem;margin:16px 0 8px">Select your next tyre</h3><div class="decision" id="raceTyres"></div><div class="row" style="margin-top:12px"><span class="hint">Laps advance automatically when the race leader crosses the start/finish line.</span><button class="btn secondary" id="pit">BOX, BOX! PIT STOP</button><button class="btn secondary" id="pause">PAUSE</button></div></section>
+<section class="panel"><div class="sectionhead"><h2>03 / Race engineer radio</h2><span class="muted" id="weatherLabel">DRY TRACK</span></div><div id="log" class="log" aria-live="polite">Waiting for lights out. Your race engineer is standing by.</div><div style="margin-top:12px"><div class="tag">Driver radio</div><div id="driverRadio" class="log" style="margin-top:7px">No messages yet. Your driver is ready.</div><div id="driverReplies" class="radio-actions"></div></div><h3 style="font-size:.9rem;margin:16px 0 8px">Choose your next instruction</h3><div class="decision" id="calls"><button class="pick selected" data-call="balanced"><b>⚖️ BALANCED</b><small>Steady pace and tyre use</small></button><button class="pick" data-call="push"><b>🔥 PUSH</b><small>Fastest response, higher tyre wear</small></button><button class="pick" data-call="save"><b>🛞 TYRE SAVE</b><small>Slower pace, protect the tyres</small></button><button class="pick" data-call="defend"><b>🛡️ DEFEND</b><small>Protect position, compromise corner exit speed</small></button></div><h3 style="font-size:.9rem;margin:16px 0 8px">Select your next tyre</h3><div class="decision" id="raceTyres"></div><div class="row" style="margin-top:12px"><span class="hint">Laps advance automatically when the race leader crosses the start/finish line.</span><button class="btn secondary" id="pit">BOX, BOX! PIT STOP</button><button class="btn secondary" id="pause">PAUSE</button></div></section>
 </div>
 <aside><section class="panel"><div class="sectionhead"><h2>04 / Timing tower</h2><span class="muted">SIMULATED</span></div><table class="tower"><thead><tr><th>POS</th><th>DRIVER</th><th>GAP</th></tr></thead><tbody id="tower"></tbody></table></section><section class="panel"><div class="sectionhead"><h2>05 / Race control</h2><span id="controlFlag" class="flag">GREEN</span></div><p class="muted" id="controlText">Track clear. No incidents reported.</p><div class="stats"><div class="stat"><small>Stops</small><strong id="stops">0</strong></div><div class="stat"><small>Strategy</small><strong id="strategy">1-stop</strong></div></div></section></aside></div></section>
 <section id="finish" class="panel hidden"><div class="eyebrow">CHEQUERED FLAG</div><h2>Race complete</h2><div class="stats"><div class="stat"><small>Finish</small><strong id="finalPos">P?</strong></div><div class="stat"><small>Race time</small><strong id="finalTime">--</strong></div><div class="stat"><small>Stops</small><strong id="finalStops">0</strong></div><div class="stat"><small>Team score</small><strong id="score">--</strong></div></div><p id="resultText" class="log" style="margin-top:14px"></p><button class="btn" id="again">NEW RACE</button></section>
@@ -235,7 +235,7 @@ function tick(timestamp){
  if(!s||paused)return;
  if(!lastFrame)lastFrame=timestamp;
  const dt=Math.min(.05,(timestamp-lastFrame)/1000);lastFrame=timestamp;
- const paceFactor=call==='push'?1.13:call==='save'?.86:1;
+ const paceFactor=call==='push'?1.13:call==='save'?.86:call==='defend'?.965:1;
  const wearFactor=Math.max(.78,1-s.wear/260);
  s.grid.forEach((d,i)=>{
    if(d.retired)return;
@@ -251,27 +251,32 @@ function tick(timestamp){
    else if(d.me&&pitTimer<=0&&s.pitting){s.pitting=false;$('log').textContent='Pit stop complete. '+d.code+' rejoins the circuit.'}
    d.distance+=speed*dt;
  });
- // DRS is available only in marked straight-line zones when a car is close to the car ahead.
+ // DRS is enabled only in a marked zone when the car was within roughly one second at detection.
  const order=sortedGrid().filter(d=>!d.retired);
  let playerDrs=false;
+ const drsEligible=new Set();
  order.forEach((d,i)=>{
    if(i===0)return;
    const ahead=order[i-1],gap=ahead.distance-d.distance;
-   if(gap>0&&gap<95&&inDrsZone(d.distance)&&!s.sc){
+   if(gap>0&&gap<120&&inDrsZone(d.distance)&&!s.sc){
+     drsEligible.add(d);
      if(d.me)playerDrs=true;
-     const bonus=gap<24?1.105:1.075;
-     d.distance+=Math.max(0,(d.me?tyreData[s.tyre].speed:(d.basePace||119))*bonus*dt);
+     const bonus=gap<35?1.085:1.055;
+     d.distance+=Math.max(0,(d.me?tyreData[s.tyre].speed:(d.basePace||119))*(bonus-1)*dt);
    }
  });
  s.drsActive=playerDrs;
- // Cars that reach the gearbox of the car ahead can complete a pass with a short acceleration burst.
+ // A pass needs sustained overlap and a genuine pace advantage. Defending slightly
+ // reduces the player's pace but makes the car harder to clear at the next corner.
  const passingOrder=sortedGrid().filter(d=>!d.retired);
  for(let i=1;i<passingOrder.length;i++){
    const d=passingOrder[i],ahead=passingOrder[i-1],gap=ahead.distance-d.distance;
-   if(gap>0&&gap<9&&!s.sc&&d.distance+1.8*dt*(d.basePace||120)>ahead.distance){
-     d.distance+=Math.min(3,(9-gap)*.22);
-     d.overtakes++;s.overtakes++;
-     if(d.me){$('driverRadio').textContent=d.code+': Nice move. We are through!';$('log').textContent='OVERTAKE! '+d.code+' completes a pass into the next sector.';}
+   const attackerSpeed=d.me?tyreData[s.tyre].speed*(call==='push'?1.13:call==='defend'?.965:call==='save'?.86:1):(d.basePace||119);
+   const defenderSpeed=ahead.me?tyreData[s.tyre].speed*(call==='push'?1.13:call==='defend'?.965:call==='save'?.86:1):(ahead.basePace||119);
+   const hasAdvantage=attackerSpeed*d.paceSwing>(defenderSpeed*(ahead.paceSwing||1)*1.012);
+   if(gap>0&&gap<15&&!s.sc&&hasAdvantage&&(drsEligible.has(d)||gap<5)){
+     d.distance+=Math.min(1.8,(15-gap)*.12+dt*attackerSpeed*.012);
+     if(d.distance>ahead.distance){d.overtakes++;s.overtakes++;if(d.me){$('driverRadio').textContent=d.code+': Great move! We have completed the pass.';$('log').textContent='OVERTAKE! '+d.code+' gets ahead under braking.';}}
    }
  }
  if(s.sc){
@@ -302,7 +307,7 @@ function tick(timestamp){
  s.time+=dt*7.5;
  const player=s.grid[s.me];
  const lapFraction=dt*126/trackLength;
- if(!s.pitting&&!s.grid[s.me].retired)s.wear+=lapFraction*tyreWearRate()*(call==='push'?1.55:call==='save'?.55:1);
+ if(!s.pitting&&!s.grid[s.me].retired)s.wear+=lapFraction*tyreWearRate()*(call==='push'?1.55:call==='save'?.55:call==='defend'?.92:1);
  render();raf=requestAnimationFrame(tick);
 }
 function pit(){
