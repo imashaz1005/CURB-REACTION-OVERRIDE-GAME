@@ -249,6 +249,7 @@ function tick(timestamp){
    }
    if(!d.me&&d.rivalPitTimer>0)d.rivalPitTimer=Math.max(0,d.rivalPitTimer-dt);
    let speed=(d.me?tyreData[s.tyre].speed:(d.basePace||119))*(d.me?paceFactor:rivalFactor)*(d.me?wearFactor:Math.max(.78,1-(d.rivalWear||0)/260))*d.paceSwing*(d.teamPace||1);
+   if(!d.me){const compoundFactor=d.rivalTyre==='soft'?1.025:d.rivalTyre==='hard'?.985:d.rivalTyre==='inter'?(s.wetness>=20?1.02:.90):d.rivalTyre==='wet'?(s.wetness>=55?1.03:.82):1;speed*=compoundFactor;}
    if(!d.me&&d.rivalPitTimer>0)speed=0;
    if(d.me&&s.lap<s.freshTyreUntilLap)speed*=1.035;
    if(d.me)speed*=tyrePaceFactor();
