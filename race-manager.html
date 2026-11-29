@@ -203,7 +203,10 @@ function render(){
  $('wear').textContent=Math.max(0,Math.round(100-s.wear))+'%';
  $('wetness').textContent=Math.round(s.wetness)+'%';$('drsStatus').textContent=s.drsActive?'ACTIVE':'OFF';$('scStatus').textContent=s.sc?'DEPLOYED':'NO';
  $('progress').style.width=(Math.min(s.laps,s.lap)/s.laps*100)+'%';
- $('stops').textContent=s.stops;$('weatherLabel').textContent=(s.rainActive?'RAINING · ':'RAIN STOPPED · ')+Math.round(s.wetness)+'% WET'+(s.wetness<20?' · DRY TYRES PREFERRED':'');
+ $('stops').textContent=s.stops;
+ const pitWindow=s.lap<s.pitWindowStart?'OPENS LAP '+s.pitWindowStart:s.lap<=s.pitWindowEnd?'OPEN · L'+s.pitWindowStart+'-'+s.pitWindowEnd:'LATE · BOX IF TYRES FADE';
+ $('strategy').textContent=s.sc?'SC PIT WINDOW':s.stops===0?pitWindow:'STOP '+s.stops+' · '+(s.stintLaps+'L STINT');
+ $('weatherLabel').textContent=(s.rainActive?'RAINING · ':'RAIN STOPPED · ')+Math.round(s.wetness)+'% WET'+(s.wetness<20?' · DRY TYRES PREFERRED':'');
  tower();paintCars();
 }
 function start(){
@@ -215,7 +218,7 @@ function start(){
  const weather=$('weather').value;
  const wetness=weather==='wet'?78:weather==='change'?18:0;
  const year=Number(seasonSelect.value);const failureRate=year<1980?.014:year<2000?.009:year<2010?.006:year<2020?.0035:.0025;
- s={lap:0,laps:+$('laps').value,time:0,wear:0,stops:0,weather,wetness,rainActive:weather!=='dry',rainStopsAt:weather==='change'?Math.max(2,Math.ceil(+$('laps').value*.55)):Infinity,grid,me:grid.findIndex(d=>d.me),sc:false,scUntilLap:0,scReason:'',drsActive:false,overtakes:0,leaderLap:0,tyre,failureRate,dnfCount:0,season:year};
+ s={lap:0,laps:+$('laps').value,time:0,wear:0,stops:0,stintLaps:0,freshTyreUntilLap:0,pitWindowStart:Math.max(2,Math.ceil(+$('laps').value*.32)),pitWindowEnd:Math.max(3,Math.ceil(+$('laps').value*.68)),lastPitLap:0,weather,wetness,rainActive:weather!=='dry',rainStopsAt:weather==='change'?Math.max(2,Math.ceil(+$('laps').value*.55)):Infinity,grid,me:grid.findIndex(d=>d.me),sc:false,scUntilLap:0,scReason:'',drsActive:false,overtakes:0,leaderLap:0,tyre,failureRate,dnfCount:0,season:year};
  const historicalTeams=seasonTeams.length?seasonTeams:teamNames;
  grid.forEach((d,i)=>{d.distance=-i*25;d.retired=false;d.reliability=.82+Math.random()*.34;if(!d.me){d.team=d.team||historicalTeams[(i-1)%historicalTeams.length];d.color=teamColors[d.team]||liveryPalette[i%liveryPalette.length]}else d.team=team;d.teamPace=teamPerformance(d.team,year);d.basePace=97+Math.random()*8+(d.me?0:Math.random()*2);d.paceSwing=.96+Math.random()*.08;d.strategy='balanced';d.strategyUntil=0;d.overtakes=0;makeCar(d)});
  tyre=document.querySelector('[data-tyre].selected')?.dataset.tyre||'soft';
@@ -245,6 +248,7 @@ function tick(timestamp){
      rivalFactor=d.strategy==='push'?1.045:d.strategy==='save'?.965:1;
    }
    let speed=(d.me?tyreData[s.tyre].speed:(d.basePace||119))*(d.me?paceFactor:rivalFactor)*wearFactor*d.paceSwing*(d.teamPace||1);
+   if(d.me&&s.lap<s.freshTyreUntilLap)speed*=1.035;
    if(d.me)speed*=tyrePaceFactor();
    if(s.sc)speed*=.78;
    if(d.me&&pitTimer>0)speed=0;
@@ -289,7 +293,7 @@ function tick(timestamp){
  if(pitTimer>0){pitTimer-=dt;if(pitTimer<=0){pitTimer=0;s.pitting=false;$('log').textContent='Pit stop complete. Back to racing.'}}
  const leader=sortedGrid().find(d=>!d.retired)||sortedGrid()[0],completed=Math.floor((leader.distance+1)/trackLength);
  if(completed>s.lap){
-   const lapsCrossed=completed-s.lap;s.lap=completed;
+   const lapsCrossed=completed-s.lap;s.lap=completed;s.stintLaps+=lapsCrossed;
    for(let n=0;n<lapsCrossed;n++)s.grid.forEach(d=>{if(d.retired)return;const risk=s.failureRate*(1.35-d.reliability);if(Math.random()<risk){const reasons=['gearbox failure','engine failure','hydraulic issue','electrical problem','suspension damage','collision damage'];d.retired=true;d.retirementReason=reasons[Math.floor(Math.random()*reasons.length)];d.el?.classList.add('retired');s.dnfCount++;if(d.me){$('driverRadio').textContent=d.code+': We have a problem. The car is stopping.';$('controlText').textContent='Your car has retired: '+d.retirementReason+'. You can watch the rest of the race.';$('log').textContent='DNF: '+d.code+' is out with a '+d.retirementReason+'.';}else if(s.dnfCount<=3){$('controlText').textContent=d.code+' retires with a '+d.retirementReason+'. Race control confirms DNF.';}}});
    if(s.rainActive){s.wetness=Math.min(100,s.wetness+(s.weather==='wet'?4.5:8));}else{s.wetness=Math.max(0,s.wetness-3.2);}
    if(s.weather==='change'&&s.rainActive&&s.lap>=s.rainStopsAt){s.rainActive=false;$('log').textContent='Rain has stopped. The track is still wet at '+Math.round(s.wetness)+'%. It will dry gradually.';}
@@ -315,10 +319,14 @@ function pit(){
  if(s.grid[s.me].retired){$('log').textContent='The car has retired. The pit wall cannot send it back out.';return;}
  if(s.stops>=2){$('log').textContent='Pit wall: two stops already completed in this simulation.';return}
  if(s.pitting||pitTimer>0){$('log').textContent='The car is already in the pit lane.';return}
- s.stops++;s.pitting=true;pitTimer=2.8;s.wear=0;
+ s.stops++;s.pitting=true;
+ const pitLoss=s.sc?1.8:4.2;pitTimer=pitLoss;
+ const oldWear=s.wear,oldTyre=s.tyre;
+ s.wear=0;s.stintLaps=0;s.freshTyreUntilLap=s.lap+2;s.lastPitLap=s.lap;
  s.tyre=tyre;
  refreshTyres();
- $('log').textContent='BOX, BOX! '+s.grid[s.me].code+' is in the pit lane for fresh '+tyreData[s.tyre].name+' tyres.';
+ $('log').textContent='BOX, BOX! '+s.grid[s.me].code+' is in the pit lane for fresh '+tyreData[s.tyre].name+' tyres. '+(s.sc?'Safety Car pit loss: about 1.8s.':'Green-flag pit loss: about 4.2s.')+' Fresh-tyre undercut pace is boosted for two laps.';
+ if(s.stops===1&&s.lap>=s.pitWindowStart&&s.lap<=s.pitWindowEnd)$('controlText').textContent='Good stop in the planned window. Fresh tyres give a short undercut advantage.';
  if(s.sc){$('log').textContent='Pit stop under Safety Car. The field remains neutralised while '+s.grid[s.me].code+' rejoins.';}
  render();
 }
