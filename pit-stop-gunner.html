@@ -15,18 +15,18 @@ h1{font-size:clamp(2rem,5vw,3.5rem);font-style:italic;text-transform:uppercase;l
 .stage:before{content:"";position:absolute;z-index:-1;inset:55% 0 auto;height:5px;background:repeating-linear-gradient(90deg,#e7e7e7 0 35px,transparent 35px 65px);opacity:.5}
 .garage{position:absolute;inset:0 0 45%;background:linear-gradient(120deg,#152235,#1d3046 50%,#142235);clip-path:polygon(0 0,100% 0,100% 75%,0 100%);opacity:.85}
 .pit-mark{position:absolute;left:0;right:0;bottom:18%;height:2px;background:#d9e1eb;opacity:.35}
-.car{position:absolute;width:440px;height:170px;left:calc(100% + 470px);top:44%;transform:translateY(-50%);transition:left 3s cubic-bezier(.2,.75,.25,1);pointer-events:none}
+.car{position:absolute;width:440px;height:170px;left:calc(100% + 470px);top:44%;transform:translateY(-50%);transition:left 3s cubic-bezier(.2,.75,.25,1);pointer-events:auto}
 .car.inbox{left:calc(50% - 220px)}.car.exit{left:-500px;transition:left 1.15s cubic-bezier(.65,0,.8,.35)}
 .car-body{position:absolute;left:15px;top:55px;width:410px;height:62px;background:linear-gradient(180deg,#f04450,#b81727);clip-path:polygon(0 56%,8% 46%,18% 10%,62% 0,78% 12%,89% 37%,100% 55%,97% 78%,12% 82%);filter:drop-shadow(0 7px 3px #080b11)}
 .cockpit{position:absolute;left:185px;top:29px;width:115px;height:48px;background:linear-gradient(135deg,#111c2b,#52657b);clip-path:polygon(18% 100%,35% 0,78% 0,100% 100%);border-top:3px solid #ef3340}
 .nose{position:absolute;left:385px;top:84px;width:55px;height:13px;background:#ed3441;clip-path:polygon(0 0,100% 50%,0 100%)}
 .front-wing{position:absolute;left:390px;top:103px;width:60px;height:8px;background:#101720;border:1px solid #738195}
 .rear-wing{position:absolute;left:0;top:102px;width:50px;height:8px;background:#111820;border:1px solid #738195}
-.single-wheel{position:absolute;left:93px;top:84px;width:66px;height:76px;border:10px solid #11151c;border-radius:18px;background:#080a0e;box-shadow:inset 0 0 0 3px #46515e,0 4px 7px #05070a;z-index:3;pointer-events:auto;cursor:pointer;touch-action:manipulation;transition:transform .2s,opacity .2s,border-color .2s}
+.single-wheel{position:absolute;left:93px;top:84px;width:66px;height:76px;border:10px solid #11151c;border-radius:18px;background:#080a0e;box-shadow:inset 0 0 0 3px #46515e,0 4px 7px #05070a;z-index:3;pointer-events:none;cursor:pointer;touch-action:manipulation;transition:transform .2s,opacity .2s,border-color .2s}.static-wheel{position:absolute;left:315px;top:84px;width:66px;height:76px;border:10px solid #11151c;border-radius:18px;background:#080a0e;box-shadow:inset 0 0 0 3px #46515e,0 4px 7px #05070a;z-index:3;pointer-events:none}.static-wheel:after{content:"";position:absolute;inset:12px;border:3px solid #606d7c;border-radius:50%}
 .single-wheel:after{content:"";position:absolute;inset:12px;border:3px solid #606d7c;border-radius:50%}
 .single-wheel.removed{opacity:.15;transform:translateY(-65px) rotate(35deg);pointer-events:none}
 .single-wheel.fitted{border-color:var(--tyre-color,#ef3340);box-shadow:inset 0 0 0 3px var(--tyre-color,#ef3340),0 0 14px #ffffff33}
-.wheel-hit{position:absolute;left:70px;top:60px;width:112px;height:112px;z-index:4;cursor:pointer;background:transparent;border:0;border-radius:20px;touch-action:manipulation;pointer-events:auto}
+.wheel-hit{position:absolute;left:70px;top:60px;width:112px;height:112px;z-index:5;cursor:pointer;background:transparent;border:0;border-radius:20px;touch-action:manipulation;pointer-events:auto;opacity:.01}
 .mechanic{position:absolute;left:calc(50% - 150px);top:59%;width:52px;height:112px;z-index:2;transition:all .25s}
 .mechanic-head{position:absolute;top:0;left:14px;width:25px;height:25px;border-radius:50%;background:#eac09e;border:3px solid #263448}
 .mechanic-body{position:absolute;top:24px;left:6px;width:42px;height:49px;background:#e8edf3;border-radius:12px 12px 5px 5px;border-top:8px solid #ef3340}
@@ -56,7 +56,7 @@ h1{font-size:clamp(2rem,5vw,3.5rem);font-style:italic;text-transform:uppercase;l
 <div class="head"><h2>01 / YOUR PIT BOX</h2><span class="pill" id="phase">READY FOR DRIVER</span></div>
 <div class="stage third" id="stage">
 <div class="garage"></div><div class="pit-mark"></div><div class="viewlabel" id="viewlabel">THIRD-PERSON VIEW</div>
-<div class="car" id="car"><div class="car-body"></div><div class="cockpit"></div><div class="nose"></div><div class="front-wing"></div><div class="rear-wing"></div><div class="single-wheel" id="targetWheel" role="button" aria-label="Target wheel"></div><button class="wheel-hit" id="wheelHit" aria-label="Interact with the single wheel"></button></div>
+<div class="car" id="car"><div class="car-body"></div><div class="cockpit"></div><div class="nose"></div><div class="front-wing"></div><div class="rear-wing"></div><div class="static-wheel" aria-hidden="true"></div><div class="single-wheel" id="targetWheel" aria-hidden="true"></div><button type="button" class="wheel-hit" id="wheelHit" aria-label="Interact with the highlighted wheel"></button></div>
 <div class="mechanic"><div class="mechanic-head"></div><div class="mechanic-body"></div><div class="mechanic-legs"></div></div><div class="gun"></div>
 </div>
 <div class="controls"><label class="muted" for="camera">CAMERA</label><select id="camera" style="background:#0a111b;color:white;border:1px solid #40546c;border-radius:8px;padding:8px;min-height:42px"><option value="third">Third person</option><option value="first">Mechanic view</option><option value="wall">Pit wall</option></select><button class="btn alt" id="nextRadio">NEXT RADIO MESSAGE</button></div>
@@ -124,7 +124,9 @@ $('targetWheel').addEventListener('click',wheelAction);$('wheelHit').addEventLis
 $('approach').addEventListener('click',()=>{if(state==='ready')startApproach();else if(state==='arrived')removeOld();else if(state==='remove')$('log').textContent='Choose the replacement tyre below.';else if(state==='tighten')secureWheel();});
 $('nextRadio').addEventListener('click',()=>{if(state==='approach'||state==='arrived'||state==='remove'||state==='tighten'){ $('log').textContent='Finish this wheel change before requesting the next driver.';return;}if(state==='complete'){clearTimeout(exitTimer);$('car').className='car';$('targetWheel').className='single-wheel';state='ready';$('approach').disabled=false;$('approach').textContent='START 3-SECOND APPROACH';$('phase').textContent='READY FOR DRIVER';}chooseRadio();});
 $('reset').addEventListener('click',()=>{clearInterval(countdownTimer);clearInterval(clockTimer);clearTimeout(exitTimer);state='ready';step=0;$('car').className='car';$('targetWheel').className='single-wheel';$('targetWheel').style.removeProperty('--tyre-color');['removeState','fitState','secureState'].forEach(id=>{$(id).textContent='WAITING';$(id).className='';});$('sequenceStatus').textContent='NOT STARTED';$('progress').style.width='0%';$('time').textContent='0.00s';$('score').textContent='--';$('phase').textContent='READY FOR DRIVER';$('approach').disabled=false;$('approach').textContent='START 3-SECOND APPROACH';$('reset').disabled=true;$('log').textContent='Stop reset. Choose a compound and start the next approach.';});
-$('camera').addEventListener('change',e=>{const v=e.target.value;$('stage').className='stage '+v;$('viewlabel').textContent=({third:'THIRD-PERSON VIEW',first:'MECHANIC VIEW',wall:'PIT WALL VIEW'})[v];});
+function applyCamera(v){$('stage').classList.remove('third','first','wall');$('stage').classList.add(v);$('viewlabel').textContent=({third:'THIRD-PERSON VIEW',first:'MECHANIC VIEW',wall:'PIT WALL VIEW'})[v]||'THIRD-PERSON VIEW';}
+$('camera').addEventListener('change',e=>applyCamera(e.target.value));
+applyCamera($('camera').value);
 $('best').textContent='--';paintRadio();$('targetWheel').className='single-wheel';
 $('approach').disabled=false;$('approach').textContent='START 3-SECOND APPROACH';
 $('nextRadio').disabled=false;
