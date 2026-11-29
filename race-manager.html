@@ -28,7 +28,7 @@
 (()=> {
 const $=id=>document.getElementById(id);
 let tyre='soft',call='balanced',s=null,paused=false,raf=0,lastFrame=0,trackLength=1,pitTimer=0,driverRequestPending=false,lastDriverRequestLap=-99;
-let roster=[],seasonTeams=[];
+let roster=[],seasonTeams=[],seasonDriverTeams={};
 const seasonCache=new Map(),teamCache=new Map();
 const fallbackRoster=[
  {name:'Lando Norris',code:'NOR',color:'#f28c28'},
@@ -65,6 +65,12 @@ async function loadSeasonDrivers(year){
      if(!teams?.length)teams=['Ferrari','McLaren','Mercedes','Williams','Red Bull'];
      teamCache.set(year,teams);
    }
+   if(!seasonDriverTeams[year]){
+     const map={};
+     try{const resultsResponse=await fetch('https://api.jolpi.ca/ergast/f1/'+year+'/results/1.json?limit=100');if(resultsResponse.ok){const resultsData=await resultsResponse.json();const results=resultsData.MRData?.RaceTable?.Races?.[0]?.Results||[];results.forEach(row=>{if(row.Driver?.driverId&&row.Constructor?.name)map[row.Driver.driverId]=row.Constructor.name;});}}catch(_){/* retain constructor-list fallback */}
+     seasonDriverTeams[year]=map;
+   }
+   list.forEach(d=>{d.team=seasonDriverTeams[year][d.driverId]||null;});
    roster=list;seasonTeams=teams;
    const teamSelect=$('team');const previousTeam=teamSelect.value;
    teamSelect.innerHTML=teams.map(t=>'<option value="'+t.replace(/"/g,'&quot;')+'">'+t+'</option>').join('');
@@ -184,9 +190,9 @@ function start(){
  const weather=$('weather').value;
  const wetness=weather==='wet'?78:weather==='change'?18:0;
  const year=Number(seasonSelect.value);const failureRate=year<1980?.014:year<2000?.009:year<2010?.006:year<2020?.0035:.0025;
- s={lap:0,laps:+$('laps').value,time:0,wear:0,stops:0,weather,wetness,rainActive:weather!=='dry',rainStopsAt:weather==='change'?Math.max(2,Math.ceil(+$('laps').value*.55)):Infinity,grid,me:0,sc:false,leaderLap:0,tyre,failureRate,dnfCount:0,season:year};
+ s={lap:0,laps:+$('laps').value,time:0,wear:0,stops:0,weather,wetness,rainActive:weather!=='dry',rainStopsAt:weather==='change'?Math.max(2,Math.ceil(+$('laps').value*.55)):Infinity,grid,me:grid.findIndex(d=>d.me),sc:false,leaderLap:0,tyre,failureRate,dnfCount:0,season:year};
  const historicalTeams=seasonTeams.length?seasonTeams:teamNames;
- grid.forEach((d,i)=>{d.distance=-i*25;d.retired=false;d.reliability=.82+Math.random()*.34;if(!d.me){d.team=historicalTeams[(i-1)%historicalTeams.length];d.color=teamColors[d.team]||liveryPalette[i%liveryPalette.length]}else d.team=team;d.basePace=97+Math.random()*8+(d.me?0:Math.random()*2);d.paceSwing=.96+Math.random()*.08;makeCar(d)});
+ grid.forEach((d,i)=>{d.distance=-i*25;d.retired=false;d.reliability=.82+Math.random()*.34;if(!d.me){d.team=d.team||historicalTeams[(i-1)%historicalTeams.length];d.color=teamColors[d.team]||liveryPalette[i%liveryPalette.length]}else d.team=team;d.basePace=97+Math.random()*8+(d.me?0:Math.random()*2);d.paceSwing=.96+Math.random()*.08;makeCar(d)});
  tyre=document.querySelector('[data-tyre].selected')?.dataset.tyre||'soft';
  pitTimer=0;paused=false;lastFrame=0;
  $('setup').classList.add('hidden');$('finish').classList.add('hidden');$('race').classList.remove('hidden');
