@@ -348,7 +348,7 @@ function finish(){
  $('race').classList.add('hidden');$('finish').classList.remove('hidden');
  $('finalPos').textContent=s.grid[s.me].retired?'DNF':'P'+pos;
  $('finalTime').textContent=Math.floor(s.time/60)+':'+(s.time%60).toFixed(1).padStart(4,'0');
- $('finalStops').textContent=s.stops;$('score').textContent=score+'/100';
+ $('finalStops').textContent=s.stops;$('score').textContent=score+'/100';if(window.CurbChampionship)window.CurbChampionship.award('Race Command',s.grid[s.me].retired?5:Math.max(10,Math.round(score/4)),'Race finished: '+(s.grid[s.me].retired?'DNF':'P'+pos),'race:'+Date.now());
  $('resultText').textContent=s.grid[s.me].retired?'Your car retired with a '+s.grid[s.me].retirementReason+'. You finished as a DNF. Other retirements in this race: '+s.dnfCount+'.':(score>80?'Strong work on the pit wall. Your tyre management paid off.':'Race debrief: review your pace choices and pit timing before the next Grand Prix.')+' Mechanical reliability is simplified for gameplay and varies by era.';
 }
 $('start').addEventListener('click',start);
@@ -357,4 +357,4 @@ $('pit').addEventListener('click',pit);
 $('pause').addEventListener('click',()=>{paused=!paused;$('pause').textContent=paused?'RESUME':'PAUSE';if(!paused){lastFrame=0;raf=requestAnimationFrame(tick)}});
 $('again').addEventListener('click',()=>{$('finish').classList.add('hidden');$('setup').classList.remove('hidden');s=null;cancelAnimationFrame(raf);$('cars').innerHTML='';refreshTyres();});
 })();
-</script></body></html>
+</script></body><script src="shared-championship.js"></script></html>
